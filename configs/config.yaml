@@ -1,0 +1,70 @@
+# ============================================================
+# Fine-tune Whisper for Persian ASR with LoRA (PEFT)
+# Dataset: Neyshekar v6 (shekar-ai/Neyshekar on Hugging Face)
+# ============================================================
+
+# ---------- Task definition ----------
+task_name: persian-asr-neyshekar
+base_model: openai/whisper-small   # گزینه‌های دیگر: openai/whisper-medium ، openai/whisper-tiny
+language: persian
+task: transcribe
+
+# ---------- Dataset ----------
+dataset:
+  hf_id: shekar-ai/Neyshekar      # split های رسمی: train (58,244) / validation (1,886) / test (2,149)
+  local_dir: data/processed        # خروجی اسکریپت prepare_data.py همین‌جا ذخیره می‌شود
+  sampling_rate: 16000
+  max_clip_seconds: 20             # همان پروتکل مقاله Neyshekar (کلیپ‌های بلندتر فیلتر می‌شوند)
+  min_clip_seconds: 1.0
+  min_text_chars: 2
+
+# ---------- LoRA / PEFT ----------
+peft:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  bias: none
+  target_modules:                  # فقط بلوک‌های attention انکودر و دیکودر
+    - q_proj
+    - v_proj
+  # برای مقایسهٔ دوم می‌توانید این‌ها را هم اضافه کنید: k_proj ، out_proj ، fc1 ، fc2
+
+# ---------- Training ----------
+training:
+  run_name: exp1_r8_alpha16_lr1e-4
+  output_dir: adapters             # هر اجرا در adapters/<run_name> ذخیره می‌شود
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 2   # batch مؤثر = 32
+  learning_rate: 1.0e-4
+  warmup_ratio: 0.05
+  lr_scheduler_type: linear
+  fp16: true                       # روی GPU های قدیمی‌تر false کنید
+  gradient_checkpointing: true     # حیاتی برای کاهش مصرف RAM روی Colab
+  logging_steps: 100
+  eval_strategy: steps
+  eval_steps: 500
+  save_steps: 500
+  save_total_limit: 2
+  load_best_model_at_end: true
+  metric_for_best_model: wer
+  greater_is_better: false
+  predict_with_generate: true
+  max_gen_length: 128
+  report_to: tensorboard
+  seed: 42
+
+# ---------- مقایسه‌های موردنیاز پروژه ----------
+# حداقل یک مقایسه: مدل پایه در برابر fine-tuned  +  دو تنظیم LoRA متفاوت
+experiments:
+  baseline_base_model:             # بدون آموزش - فقط ارزیابی whisper-small خام
+    adapter: null
+  exp1:                            # پیش‌فرض فایل بالا
+    r: 8
+    lora_alpha: 16
+    learning_rate: 1.0e-4
+  exp2:                            # تنظیم دوم برای مقایسه
+    r: 32
+    lora_alpha: 64
+    learning_rate: 3.0e-4

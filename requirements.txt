@@ -1,0 +1,26 @@
+# Fine-tune Whisper فارسی با LoRA — PEFT-Persian-ASR
+# نصب: pip install -r requirements.txt
+
+# هسته آموزش
+torch>=2.1.0
+transformers>=4.46.0
+datasets>=3.0.0
+accelerate>=1.0.0
+peft>=0.14.0
+
+# پردازش صوت
+librosa>=0.10.0
+soundfile>=0.12.0
+ffmpeg-python>=0.2.0   # همچنین باید ffmpeg روی سیستم نصب باشد
+
+# ارزیابی
+evaluate>=0.4.0
+jiwer>=3.0.0
+
+# ابزار جانبی
+pyyaml>=6.0
+tensorboard>=2.16.0
+pandas>=2.0.0
+
+# اختیاری - QLoRA (کوانتیزاسیون 4bit برای GPU کوچک)
+# bitsandbytes>=0.44.0
