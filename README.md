@@ -90,18 +90,6 @@ python scripts/merge_adapter.py --adapter adapters/exp1/final
 
 **توجه:** برای push شدن نتایج به ریپوی خودتان، به یک [Personal Access Token](https://github.com/settings/tokens) با مجوز `repo` نیاز دارید (توکن فقط در همان سلول به‌صورت مخفی گرفته می‌شود و در کد ذخیره نمی‌شود).
 
-### ساخت ریپوی خودتان از این کد
-
-```bash
-# در گوشی/کامپیوتر خودتان:
-git clone https://github.com/<SOURCE-REPO>/PEFT-Persian-ASR.git
-cd PEFT-Persian-ASR
-git remote set-url origin https://github.com/<YOUR-USERNAME>/PEFT-Persian-ASR.git
-git push -u origin main
-# سپس از Colab کلون کنید:
-#   https://github.com/<YOUR-USERNAME>/PEFT-Persian-ASR.git
-```
-
 ## ۴. نتایج ارزیابی (Results & Metrics)
 
 > جدول زیر پس از اجرای آموزش و ارزیابی روی split رسمی test تکمیل می‌شود و باید در همین‌جا به‌روزرسانی شود.
